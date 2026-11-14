@@ -5884,7 +5884,7 @@ function viewNews(){
     el.appendChild(h(`<p class="sub">Canções para cantar com voz e tradução verso a verso: originais escritas para estudo e hinos antigos de domínio público. Embaixo, músicas reais boas para treinar o ouvido.</p>`)); el.appendChild(lvLegend());
     if((m.mine||[]).length){
       const mc = h(`<section class="card"><div class="eyebrow">Minhas músicas</div><div style="margin-top:2px"></div></section>`);
-      m.mine.forEach(sg => { const b = h(`<button class="unit"><span class="u-ic" style="background:url('${esc(sg.cover)}') center/cover;color:transparent;width:60px;height:60px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.22)">♪</span><span><div class="u-title">${esc(sg.title)}</div><div class="u-sub">${esc(sg.note||"")} · criada no ${esc(sg.tool)}</div>${sg.lv ? `<div class="u-sub"><b>${esc(sg.lv)}</b> · ${esc(sg.lvw||"")}</div>` : ""}</span><span class="tl-chev">▶</span></button>`); b.addEventListener("click", () => open({type:"mysong", sg})); $("div:last-child", mc).appendChild(b); });
+      m.mine.forEach(sg => { const b = h(`<button class="unit" style="grid-template-columns:60px minmax(0,1fr) auto"><span class="u-ic" style="background:url('${esc(sg.cover)}') center/cover;color:transparent;width:60px;height:60px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.22)">♪</span><span><div class="u-title">${esc(sg.title)}</div><div class="u-sub">${esc(sg.note||"")} · criada no ${esc(sg.tool)}</div>${sg.lv ? `<div class="u-sub"><b>${esc(sg.lv)}</b> · ${esc(sg.lvw||"")}</div>` : ""}</span><span class="tl-chev">▶</span></button>`); b.addEventListener("click", () => open({type:"mysong", sg})); $("div:last-child", mc).appendChild(b); });
       el.appendChild(mc);
     }
     const songList = (title, list) => {
@@ -6972,7 +6972,7 @@ const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform
 function SR_OK(){ return !!SR_CLS() && !IS_IOS; }
 function micOK(){ return !window.claude && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
 const micS = {mr:null, stream:null, sr:null};
-const APP_VER = "v164";
+const APP_VER = "v165";
 /* atualização automática: o iPhone reabre o app da memória sem recarregar; ao voltar para o app, confere se há versão nova */
 (function(){
   if(!("serviceWorker" in navigator) || !(location.protocol === "https:" || location.hostname === "localhost")) return;
