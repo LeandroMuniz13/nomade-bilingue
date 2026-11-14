@@ -6972,7 +6972,7 @@ const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform
 function SR_OK(){ return !!SR_CLS() && !IS_IOS; }
 function micOK(){ return !window.claude && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
 const micS = {mr:null, stream:null, sr:null};
-const APP_VER = "v161";
+const APP_VER = "v162";
 /* atualização automática: o iPhone reabre o app da memória sem recarregar; ao voltar para o app, confere se há versão nova */
 (function(){
   if(!("serviceWorker" in navigator) || !(location.protocol === "https:" || location.hostname === "localhost")) return;
@@ -7365,8 +7365,18 @@ function gmKeyCard(after){
   });
   return c;
 }
-const NB_PROXY = "";   /* endereço do servidor de convites (Cloudflare Worker); preenchido na publicação */
+const NB_PROXY = "https://nomade-convites.leandromuniz.workers.dev";   /* servidor de convites (Cloudflare Worker) */
 const isInvite = k => /^nb-/i.test(String(k||""));
+/* quem entra na liga ganha a IA automaticamente, com o mesmo apelido; não mexe se já tiver chave/convite */
+async function autoRegistrarIA(nick){
+  if(gmKey() || !NB_PROXY) return;
+  try{
+    const r = await fetch(NB_PROXY+"/registrar", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({apelido:nick})});
+    if(!r.ok) return;
+    const j = await r.json();
+    if(j && j.codigo){ try{ localStorage.setItem("nb-gm", j.codigo); }catch(e){} }
+  }catch(e){}
+}
 const gmHost = () => isInvite(gmKey()) ? NB_PROXY : "https://generativelanguage.googleapis.com";
 const gmHdr = k => isInvite(k) ? {"x-nb-code": String(k).toUpperCase()} : {"x-goog-api-key": k};
 function gmKey(){ try{ return localStorage.getItem("nb-gm") || ""; }catch(e){ return ""; } }
@@ -7908,7 +7918,8 @@ function viewLeague(){
       try{
         const r = await lgCall("nb_join", {p_nick:nick, p_secret:secret, p_lang:state.lang || "en", p_grp:grp});
         if(!r.ok){ m.style.color = "var(--bad)"; m.textContent = LG_MSG[r.err] || "Não deu certo."; return; }
-        state.league = {nick, secret, grp}; persist(); await lgSync(); toast("Você entrou no ChampionsNomade"); render();
+        state.league = {nick, secret, grp}; persist(); await lgSync(); await autoRegistrarIA(nick);
+        toast(gmKey() ? "Você entrou no ChampionsNomade. IA do Capi já está ativa!" : "Você entrou no ChampionsNomade"); render();
       }catch(e){ m.style.color = "var(--bad)"; m.textContent = lgErr(e); }
     });
     el.appendChild(f); return el;
