@@ -6972,7 +6972,7 @@ const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform
 function SR_OK(){ return !!SR_CLS() && !IS_IOS; }
 function micOK(){ return !window.claude && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
 const micS = {mr:null, stream:null, sr:null};
-const APP_VER = "v162";
+const APP_VER = "v163";
 /* atualização automática: o iPhone reabre o app da memória sem recarregar; ao voltar para o app, confere se há versão nova */
 (function(){
   if(!("serviceWorker" in navigator) || !(location.protocol === "https:" || location.hostname === "localhost")) return;
@@ -7999,9 +7999,13 @@ function lgChatBox(o, c){
     if(first){ lgMsgs.slice(0, lgMsgs.length - fresh.length).forEach(r => C.appendChild(line(r))); }
     first = false; if(lgMsgs.length){ c.seen = last(); c.unread = 0; } if(near || fresh.some(r => r.me)) C.scrollTop = C.scrollHeight;
   };
+  let typing = false;
+  T.addEventListener("focus", () => { typing = true; });
+  T.addEventListener("blur", () => { typing = false; tick(); });
   const tick = async () => {
     if(box.isConnected) wasIn = true;
     if((wasIn && !box.isConnected) || overlay !== o){ clearInterval(iv); return; }
+    if(typing) return;   /* não mexe na tela enquanto a pessoa digita (evita texto embaralhado no Safari/iOS) */
     try{ const r = await lgCall("nb_chat_list", {p_nick:c.nick, p_secret:c.secret, p_after:first ? 0 : last()}); if(r && r.ok){ if(first && !r.rows.length) { addRows([]); } else addRows(r.rows); S.textContent = ""; } else throw new Error(r && r.err || "erro"); }
     catch(e){ if(first){ C.innerHTML = `<p class="sub">${esc(lgErr(e))}</p>`; } else S.textContent = lgErr(e); }
   };
