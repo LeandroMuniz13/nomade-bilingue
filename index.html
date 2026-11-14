@@ -6972,7 +6972,7 @@ const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform
 function SR_OK(){ return !!SR_CLS() && !IS_IOS; }
 function micOK(){ return !window.claude && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
 const micS = {mr:null, stream:null, sr:null};
-const APP_VER = "v163";
+const APP_VER = "v164";
 /* atualização automática: o iPhone reabre o app da memória sem recarregar; ao voltar para o app, confere se há versão nova */
 (function(){
   if(!("serviceWorker" in navigator) || !(location.protocol === "https:" || location.hostname === "localhost")) return;
@@ -8021,6 +8021,7 @@ function lgChatBox(o, c){
   const MSG = {devagar:"Calma, espere um instante.", foto_invalida:"Essa foto não foi aceita.", vazio:"Escreva algo ou escolha uma foto.", nao_autorizado:"Este aparelho não é o dono desse apelido."};
   const send = async () => {
     if(busy) return; const body = T.value.trim(); if(!body && !pend) return;
+    typing = false;   /* o clique em Enviar nem sempre dispara blur a tempo; força liberar a atualização */
     busy = true; S.style.color = "var(--ink-3)"; S.textContent = "Enviando…";
     try{
       const r = await lgCall("nb_chat_send", {p_nick:c.nick, p_secret:c.secret, p_body:body, p_img:pend});
